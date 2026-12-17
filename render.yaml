@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: author-rag-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: AI_PROVIDER
+        value: cloudflare
+      - key: DATABASE_URL
+        sync: false
+      - key: CLOUDFLARE_ACCOUNT_ID
+        sync: false
+      - key: CLOUDFLARE_API_TOKEN
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: MAX_UPLOAD_MB
+        value: "50"
