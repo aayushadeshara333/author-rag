@@ -118,6 +118,19 @@ export default function HomePage() {
     threadEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages.length, isQuerying, scopeKey]);
 
+  useEffect(() => {
+    if (!mobileRailOpen && !mobileInspectorOpen && !showSettings) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileRailOpen(false);
+        setMobileInspectorOpen(false);
+        setShowSettings(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileRailOpen, mobileInspectorOpen, showSettings]);
+
   const selectedBook = useMemo(
     () => books.find((b) => b.id === selectedBookId) || null,
     [books, selectedBookId]
@@ -298,7 +311,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#F6F8F7] text-[#111C18]">
+    <div className="flex h-dvh w-full overflow-hidden bg-[#F6F8F7] text-[#111C18]">
       {/* Desktop Left Emerald Library Rail */}
       <div className="hidden lg:block">
         <LibraryRail
@@ -314,10 +327,10 @@ export default function HomePage() {
       {/* Mobile Library Drawer */}
       {mobileRailOpen && (
         <div
-          className="fixed inset-0 z-40 flex bg-[#091814]/60 lg:hidden"
+          className="fixed inset-0 z-40 flex bg-[#091814]/60 backdrop-blur-[1px] lg:hidden"
           onClick={() => setMobileRailOpen(false)}
         >
-          <div onClick={(e) => e.stopPropagation()} className="h-full">
+          <div onClick={(e) => e.stopPropagation()} className="h-full max-w-[86vw]">
             <LibraryRail
               books={books}
               selectedBookId={selectedBookId}
@@ -337,22 +350,22 @@ export default function HomePage() {
       {/* Center Q&A Workspace */}
       <main className="flex min-w-0 flex-1 flex-col bg-[#F6F8F7]">
         {/* Top Bar */}
-        <header className="relative flex h-16 shrink-0 items-center justify-between border-b border-[#DCE4E0] bg-[#FAFBFB] px-4 sm:px-7">
-          <div className="flex min-w-0 items-center gap-3">
+        <header className="relative flex min-h-14 shrink-0 items-center justify-between gap-2 border-b border-[#DCE4E0] bg-[#FAFBFB] px-3 py-2 sm:h-16 sm:px-6 lg:px-7">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setMobileRailOpen(true)}
               aria-label="Open book library"
-              className="rounded-lg border border-[#DCE4E0] bg-white p-2 text-[#111C18] hover:bg-[#EAEFEE] lg:hidden"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#DCE4E0] bg-white text-[#111C18] hover:bg-[#EAEFEE] lg:hidden"
             >
               <Library className="h-4 w-4" />
             </button>
 
             <div className="min-w-0">
-              <h1 className="truncate text-base font-semibold text-[#111C18]">
+              <h1 className="truncate text-sm font-semibold text-[#111C18] sm:text-base">
                 {selectedBook ? selectedBook.title : 'All Indexed Books'}
               </h1>
-              <p className="font-tabular truncate text-xs text-[#435951]">
+              <p className="font-tabular truncate text-[11px] text-[#435951] sm:text-xs">
                 {selectedBook
                   ? `${selectedBook.author} · ${
                       selectedBook.totalPages ? `${selectedBook.totalPages} pages · ` : ''
@@ -362,13 +375,14 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {messages.length > 0 && !isQuerying && (
               <button
                 type="button"
                 onClick={handleClearThread}
                 title="Clear conversation for this book"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE4E0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#435951] hover:bg-[#EAEFEE] hover:text-[#111C18]"
+                aria-label="Clear conversation"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DCE4E0] bg-white px-2.5 text-xs font-medium text-[#435951] hover:bg-[#EAEFEE] hover:text-[#111C18]"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Clear</span>
@@ -378,24 +392,26 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => setIsUploadOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#C5D2CC] bg-white px-3 py-1.5 text-xs font-semibold text-[#111C18] transition-colors hover:bg-[#EAEFEE] lg:hidden"
+              aria-label="Upload Book PDF"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#C5D2CC] bg-white px-2.5 text-xs font-semibold text-[#111C18] transition-colors hover:bg-[#EAEFEE] sm:px-3 lg:hidden"
             >
               <Upload className="h-3.5 w-3.5 text-[#146B4F]" />
-              Upload PDF
+              <span className="hidden sm:inline">Upload PDF</span>
             </button>
 
             <button
               type="button"
               onClick={() => setShowSettings((v) => !v)}
               aria-expanded={showSettings}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+              aria-label="Retrieval settings"
+              className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors sm:px-3 ${
                 showSettings
                   ? 'border-[#146B4F] bg-[#E0F0E9] text-[#0F543D]'
                   : 'border-[#DCE4E0] bg-white text-[#435951] hover:bg-[#EAEFEE]'
               }`}
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Retrieval</span>
+              <span className="hidden md:inline">Retrieval</span>
               <span className="font-tabular rounded bg-[#EAEFEE] px-1.5 py-0.5 text-[11px] text-[#111C18]">
                 Top-{settings.topK}
               </span>
@@ -405,7 +421,7 @@ export default function HomePage() {
               type="button"
               onClick={() => setMobileInspectorOpen(true)}
               aria-label="Open source inspector"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE4E0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#111C18] hover:bg-[#EAEFEE] xl:hidden"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DCE4E0] bg-white px-2.5 text-xs font-medium text-[#111C18] hover:bg-[#EAEFEE] xl:hidden"
             >
               <PanelRight className="h-4 w-4 text-[#146B4F]" />
               <span className="font-tabular">{activeSources.length}</span>
@@ -414,7 +430,13 @@ export default function HomePage() {
 
           {/* Retrieval Settings Popover */}
           {showSettings && (
-            <div className="absolute top-[60px] right-4 z-30 w-72 rounded-xl border border-[#C5D2CC] bg-white p-4 shadow-[0_14px_32px_rgba(16,38,32,0.14)] sm:right-7">
+            <>
+              <div
+                className="fixed inset-0 z-20"
+                onClick={() => setShowSettings(false)}
+                aria-hidden="true"
+              />
+              <div className="absolute top-[56px] right-3 z-30 w-[min(calc(100vw-1.5rem),18rem)] rounded-xl border border-[#C5D2CC] bg-white p-4 shadow-[0_14px_32px_rgba(16,38,32,0.14)] sm:top-[60px] sm:right-6 lg:right-7">
               <div className="mb-3 flex items-center justify-between">
                 <span className="text-xs font-bold text-[#111C18]">Retrieval Pipeline</span>
                 <button
@@ -468,20 +490,21 @@ export default function HomePage() {
                 </label>
               </div>
             </div>
+            </>
           )}
         </header>
 
         {/* Global Notices */}
         {uploadNotice && (
-          <div className="mx-4 mt-3 flex items-center justify-between rounded-lg border border-[#BCE0D2] bg-[#E0F0E9] px-4 py-2.5 text-xs font-medium text-[#0F543D] sm:mx-7">
-            <span className="flex items-center gap-2">
+          <div className="mx-3 mt-3 flex items-center justify-between gap-2 rounded-lg border border-[#BCE0D2] bg-[#E0F0E9] px-3.5 py-2.5 text-xs font-medium text-[#0F543D] sm:mx-7 sm:px-4">
+            <span className="flex min-w-0 items-center gap-2">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
-              {uploadNotice}
+              <span className="break-words">{uploadNotice}</span>
             </span>
             <button
               type="button"
               onClick={() => setUploadNotice(null)}
-              className="text-xs underline underline-offset-4"
+              className="shrink-0 text-xs underline underline-offset-4"
             >
               Dismiss
             </button>
@@ -489,15 +512,15 @@ export default function HomePage() {
         )}
 
         {booksError && (
-          <div className="mx-4 mt-3 flex items-center justify-between rounded-lg border border-[#F2BFC2] bg-[#FDF0F1] px-4 py-2.5 text-xs text-[#9E1F25] sm:mx-7">
-            <span className="flex items-center gap-2">
+          <div className="mx-3 mt-3 flex items-center justify-between gap-2 rounded-lg border border-[#F2BFC2] bg-[#FDF0F1] px-3.5 py-2.5 text-xs text-[#9E1F25] sm:mx-7 sm:px-4">
+            <span className="flex min-w-0 items-center gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0" />
-              {booksError}
+              <span className="break-words">{booksError}</span>
             </span>
             <button
               type="button"
               onClick={() => void loadBooks()}
-              className="font-semibold underline underline-offset-4"
+              className="shrink-0 font-semibold underline underline-offset-4"
             >
               Retry
             </button>
@@ -505,49 +528,49 @@ export default function HomePage() {
         )}
 
         {/* Q&A Conversation Stream */}
-        <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-8">
-          <div className="mx-auto flex max-w-[68ch] flex-col gap-6">
+        <div className="flex-1 overflow-y-auto px-3 py-4 sm:px-6 sm:py-6 md:px-8">
+          <div className="mx-auto flex max-w-[68ch] flex-col gap-5 sm:gap-6">
             {messages.length === 0 ? (
-              <div className="my-auto rounded-2xl border border-[#DCE4E0] bg-white p-6 shadow-[0_2px_10px_rgba(16,38,32,0.03)] sm:p-8">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E0F0E9] text-[#146B4F]">
+              <div className="my-auto rounded-2xl border border-[#DCE4E0] bg-white p-4 shadow-[0_2px_10px_rgba(16,38,32,0.03)] sm:p-8">
+                <div className="flex items-start gap-3 sm:items-center">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E0F0E9] text-[#146B4F]">
                     <FileSearch className="h-5 w-5" />
                   </span>
-                  <div>
-                    <h2 className="text-lg font-bold text-[#111C18]">
+                  <div className="min-w-0">
+                    <h2 className="text-base font-bold text-[#111C18] sm:text-lg">
                       {selectedBook
                         ? `Ask "${selectedBook.title}"`
                         : 'Ask Your Indexed Book Library'}
                     </h2>
-                    <p className="text-sm text-[#435951]">
+                    <p className="mt-0.5 text-xs leading-relaxed text-[#435951] sm:text-sm">
                       Hybrid dense + full-text search with cross-passage reranking and strict citation grounding.
                     </p>
                   </div>
                 </div>
 
                 {books.length === 0 && !isLoadingBooks ? (
-                  <div className="mt-6 rounded-xl border border-dashed border-[#B6C7C0] bg-[#FAFBFB] p-5 text-center">
+                  <div className="mt-5 rounded-xl border border-dashed border-[#B6C7C0] bg-[#FAFBFB] p-4 text-center sm:mt-6 sm:p-5">
                     <p className="text-sm font-medium text-[#111C18]">
                       Your library is empty. Upload a book PDF to get started.
                     </p>
                     <button
                       type="button"
                       onClick={() => setIsUploadOpen(true)}
-                      className="mt-3 inline-flex items-center gap-2 rounded-lg bg-[#146B4F] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0F5740]"
+                      className="mt-3 inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#146B4F] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0F5740]"
                     >
                       <Upload className="h-4 w-4" />
                       Upload First PDF
                     </button>
                   </div>
                 ) : (
-                  <div className="mt-6 space-y-2.5">
+                  <div className="mt-5 space-y-2.5 sm:mt-6">
                     <p className="text-xs font-semibold text-[#435951]">Try a natural question</p>
                     {starterQuestions.map((q) => (
                       <button
                         key={q}
                         type="button"
                         onClick={() => void submitQuestion(q)}
-                        className="flex w-full items-center justify-between gap-3 rounded-xl border border-[#DCE4E0] bg-[#FAFBFB] px-4 py-3 text-left text-sm text-[#111C18] transition-colors hover:border-[#146B4F] hover:bg-[#E0F0E9]/45"
+                        className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl border border-[#DCE4E0] bg-[#FAFBFB] px-3.5 py-3 text-left text-[13.5px] leading-snug text-[#111C18] transition-colors hover:border-[#146B4F] hover:bg-[#E0F0E9]/45 sm:px-4 sm:text-sm"
                       >
                         <span>{q}</span>
                         <ArrowUp className="h-4 w-4 shrink-0 rotate-45 text-[#146B4F]" />
@@ -561,10 +584,10 @@ export default function HomePage() {
                 if (msg.role === 'user') {
                   return (
                     <div key={msg.id} className="flex flex-col items-end gap-1">
-                      <span className="text-[11px] font-medium text-[#5C726A]">
+                      <span className="max-w-full truncate text-[11px] font-medium text-[#5C726A]">
                         Scope: {msg.bookScopeLabel}
                       </span>
-                      <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-[#102620] px-4 py-3 text-[15px] leading-relaxed text-[#F2F7F4]">
+                      <div className="max-w-[92%] break-words rounded-2xl rounded-br-sm bg-[#102620] px-3.5 py-2.5 text-[15px] leading-relaxed text-[#F2F7F4] sm:max-w-[85%] sm:px-4 sm:py-3">
                         {msg.content}
                       </div>
                     </div>
@@ -574,7 +597,7 @@ export default function HomePage() {
                 return (
                   <article
                     key={msg.id}
-                    className="rounded-2xl border border-[#DCE4E0] bg-white p-5 shadow-[0_2px_10px_rgba(16,38,32,0.04)] sm:p-6"
+                    className="rounded-2xl border border-[#DCE4E0] bg-white p-4 shadow-[0_2px_10px_rgba(16,38,32,0.04)] sm:p-6"
                   >
                     {msg.error ? (
                       <div className="flex items-start gap-2.5 rounded-lg border border-[#F2BFC2] bg-[#FDF0F1] p-3.5 text-sm text-[#9E1F25]">
@@ -637,13 +660,13 @@ export default function HomePage() {
         </div>
 
         {/* Question Composer */}
-        <footer className="shrink-0 border-t border-[#DCE4E0] bg-[#FAFBFB] px-4 py-3.5 sm:px-8">
+        <footer className="shrink-0 border-t border-[#DCE4E0] bg-[#FAFBFB] px-3 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-3.5 md:px-8">
           <form
             onSubmit={(e) => {
               e.preventDefault();
               void submitQuestion();
             }}
-            className="mx-auto flex max-w-[68ch] items-end gap-2.5 rounded-xl border border-[#C5D2CC] bg-white px-3 py-2 shadow-[0_1px_4px_rgba(16,38,32,0.04)] transition-colors focus-within:border-[#146B4F] focus-within:ring-2 focus-within:ring-[#146B4F]/20"
+            className="mx-auto flex max-w-[68ch] items-end gap-2 rounded-xl border border-[#C5D2CC] bg-white px-2.5 py-1.5 shadow-[0_1px_4px_rgba(16,38,32,0.04)] transition-colors focus-within:border-[#146B4F] focus-within:ring-2 focus-within:ring-[#146B4F]/20 sm:gap-2.5 sm:px-3 sm:py-2"
           >
             <textarea
               ref={textareaRef}
@@ -670,14 +693,14 @@ export default function HomePage() {
                     }"...`
                   : 'Ask a question across your indexed books...'
               }
-              className="max-h-36 min-h-[40px] flex-1 resize-none border-0 bg-transparent px-1 py-2 text-sm leading-6 text-[#111C18] placeholder-[#6E857C] outline-none focus:outline-none focus-visible:outline-none disabled:opacity-50"
+              className="max-h-36 min-h-[40px] flex-1 resize-none border-0 bg-transparent px-1 py-2 text-base leading-6 text-[#111C18] placeholder-[#6E857C] outline-none focus:outline-none focus-visible:outline-none disabled:opacity-50 sm:text-[15px]"
             />
 
             {isQuerying ? (
               <button
                 type="button"
                 onClick={() => abortRef.current?.abort()}
-                className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-[#9E1F25] px-3.5 text-xs font-semibold text-white hover:bg-[#B8292F]"
+                className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-[#9E1F25] px-3 text-xs font-semibold text-white hover:bg-[#B8292F] sm:px-3.5"
               >
                 <Square className="h-3.5 w-3.5 fill-current" />
                 Stop
@@ -686,9 +709,11 @@ export default function HomePage() {
               <button
                 type="submit"
                 disabled={!questionInput.trim() || books.length === 0}
-                className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-[#146B4F] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#0F5740] disabled:cursor-not-allowed disabled:opacity-45"
+                className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-[#146B4F] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#0F5740] disabled:cursor-not-allowed disabled:opacity-45 sm:px-4"
               >
-                Ask Book
+                <span>
+                  Ask<span className="hidden sm:inline"> Book</span>
+                </span>
                 <ArrowUp className="h-3.5 w-3.5" />
               </button>
             )}
@@ -708,10 +733,10 @@ export default function HomePage() {
       {/* Tablet / Mobile Source Inspector Drawer */}
       {mobileInspectorOpen && (
         <div
-          className="fixed inset-0 z-40 flex justify-end bg-[#091814]/60 xl:hidden"
+          className="fixed inset-0 z-40 flex justify-end bg-[#091814]/60 backdrop-blur-[1px] xl:hidden"
           onClick={() => setMobileInspectorOpen(false)}
         >
-          <div onClick={(e) => e.stopPropagation()} className="h-full max-w-full">
+          <div onClick={(e) => e.stopPropagation()} className="flex h-full w-full max-w-[400px] justify-end">
             <SourceInspector
               sources={activeSources}
               pinnedSourceId={pinnedSourceId}

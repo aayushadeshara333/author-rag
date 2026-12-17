@@ -39,7 +39,7 @@ export function AnswerText({
         return (
           <code
             key={`${keyPrefix}-${i}`}
-            className="font-tabular rounded bg-[#EAEFEE] px-1.5 py-0.5 text-[13px] text-[#0F543D]"
+            className="font-tabular break-words rounded bg-[#EAEFEE] px-1.5 py-0.5 text-[13px] text-[#0F543D]"
           >
             {tok.slice(1, -1)}
           </code>
@@ -114,7 +114,7 @@ export function AnswerText({
   };
 
   return (
-    <div className="space-y-3.5 text-[15.5px] leading-[1.7] text-[#111C18]">
+    <div className="min-w-0 space-y-3.5 break-words text-[15px] leading-[1.7] text-[#111C18] sm:text-[15.5px]">
       {blocks.map((block, bIdx) => {
         const lines = block.split('\n').map((l) => l.trimEnd());
         const isBulletList = lines.length > 0 && lines.every((l) => /^[-*•]\s+/.test(l.trim()));

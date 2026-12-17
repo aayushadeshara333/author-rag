@@ -37,9 +37,9 @@ export function LibraryRail({
   };
 
   return (
-    <aside className="flex h-full w-[272px] shrink-0 flex-col border-r border-[#21493E] bg-[#102620] text-[#F2F7F4]">
+    <aside className="flex h-full w-[min(86vw,300px)] shrink-0 flex-col border-r border-[#21493E] bg-[#102620] text-[#F2F7F4] lg:w-[272px]">
       {/* Brand Header */}
-      <div className="flex items-center justify-between px-5 pt-5 pb-4">
+      <div className="flex items-center justify-between px-4 pt-4 pb-3 sm:px-5 sm:pt-5 sm:pb-4">
         <div className="flex items-center gap-2.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1D4339] text-[#7BE0B8]">
             <BookMarked className="h-4 w-4" strokeWidth={2} />
@@ -51,7 +51,7 @@ export function LibraryRail({
             type="button"
             onClick={onCloseMobile}
             aria-label="Close library sidebar"
-            className="rounded-md p-1 text-[#A4C0B5] hover:bg-[#1D4339] hover:text-white lg:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-[#A4C0B5] hover:bg-[#1D4339] hover:text-white lg:hidden"
           >
             <X className="h-4 w-4" />
           </button>
@@ -63,7 +63,7 @@ export function LibraryRail({
         <button
           type="button"
           onClick={onOpenUpload}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#18805E] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_2px_8px_rgba(0,0,0,0.2)] transition-colors hover:bg-[#1C946D]"
+          className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg bg-[#18805E] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_2px_8px_rgba(0,0,0,0.2)] transition-colors hover:bg-[#1C946D]"
         >
           <Plus className="h-4 w-4" strokeWidth={2.2} />
           Upload Book PDF
@@ -76,7 +76,7 @@ export function LibraryRail({
         <span className="font-tabular text-xs text-[#A4C0B5]">{books.length}</span>
       </div>
 
-      <div className="flex-1 space-y-1.5 overflow-y-auto px-3 pb-5">
+      <div className="flex-1 space-y-1.5 overflow-y-auto px-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <button
           type="button"
           onClick={() => {
@@ -164,7 +164,7 @@ export function LibraryRail({
                         type="button"
                         aria-label={`Delete ${book.title}`}
                         onClick={() => setConfirmDeleteId(book.id)}
-                        className="rounded p-1 text-[#89A99D] opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100 hover:bg-[#102620] hover:text-[#F49A9E]"
+                        className="rounded p-2 text-[#89A99D] opacity-75 transition-opacity hover:bg-[#102620] hover:text-[#F49A9E] focus:opacity-100 lg:p-1 lg:opacity-0 lg:group-hover:opacity-100"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

@@ -241,7 +241,7 @@ export function UploadBookModal({ isOpen, onClose, onSuccess }: UploadBookModalP
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#091814]/65 p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#091814]/65 p-0 sm:items-center sm:p-4"
       onClick={() => {
         if (!isSubmitting) onClose();
       }}
@@ -251,13 +251,13 @@ export function UploadBookModal({ isOpen, onClose, onSuccess }: UploadBookModalP
         role="dialog"
         aria-modal="true"
         aria-labelledby={headingId}
-        className="w-full max-w-lg rounded-xl border border-[#C5D2CC] bg-white shadow-[0_24px_48px_rgba(16,38,32,0.28)]"
+        className="flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border border-[#C5D2CC] bg-white shadow-[0_24px_48px_rgba(16,38,32,0.28)] sm:max-h-[88dvh] sm:rounded-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-[#DCE4E0] px-6 py-4">
+        <div className="flex shrink-0 items-center justify-between border-b border-[#DCE4E0] px-4 py-3.5 sm:px-6 sm:py-4">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#E0F0E9] text-[#146B4F]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#E0F0E9] text-[#146B4F]">
               <BookOpen className="h-4 w-4" strokeWidth={2} />
             </span>
             <div>
@@ -274,14 +274,18 @@ export function UploadBookModal({ isOpen, onClose, onSuccess }: UploadBookModalP
             onClick={onClose}
             disabled={isSubmitting}
             aria-label="Close upload modal"
-            className="rounded-lg p-1.5 text-[#435951] transition-colors hover:bg-[#EAEFEE] hover:text-[#111C18] disabled:opacity-40"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#435951] transition-colors hover:bg-[#EAEFEE] hover:text-[#111C18] disabled:opacity-40"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Modal Form */}
-        <form onSubmit={handleSubmit} className="space-y-5 px-6 py-5" noValidate>
+        <form
+          onSubmit={handleSubmit}
+          className="flex-1 space-y-4 overflow-y-auto px-4 py-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:space-y-5 sm:px-6 sm:py-5"
+          noValidate
+        >
           {/* File Dropzone */}
           <div>
             <label className="mb-1.5 block text-sm font-medium text-[#111C18]">
@@ -403,7 +407,7 @@ export function UploadBookModal({ isOpen, onClose, onSuccess }: UploadBookModalP
                 if (fieldErrors.title) setFieldErrors((p) => ({ ...p, title: undefined }));
               }}
               placeholder="e.g., Designing Data-Intensive Applications"
-              className={`w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-[#111C18] placeholder-[#6E857C] transition-colors ${
+              className={`w-full rounded-lg border bg-white px-3.5 py-2.5 text-base text-[#111C18] placeholder-[#6E857C] transition-colors sm:text-sm ${
                 fieldErrors.title
                   ? 'border-[#9E1F25]'
                   : 'border-[#C5D2CC] focus:border-[#146B4F] focus:outline-none'
@@ -429,7 +433,7 @@ export function UploadBookModal({ isOpen, onClose, onSuccess }: UploadBookModalP
                 if (fieldErrors.author) setFieldErrors((p) => ({ ...p, author: undefined }));
               }}
               placeholder="e.g., Martin Kleppmann"
-              className={`w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-[#111C18] placeholder-[#6E857C] transition-colors ${
+              className={`w-full rounded-lg border bg-white px-3.5 py-2.5 text-base text-[#111C18] placeholder-[#6E857C] transition-colors sm:text-sm ${
                 fieldErrors.author
                   ? 'border-[#9E1F25]'
                   : 'border-[#C5D2CC] focus:border-[#146B4F] focus:outline-none'
@@ -508,19 +512,19 @@ export function UploadBookModal({ isOpen, onClose, onSuccess }: UploadBookModalP
           )}
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-2.5 border-t border-[#DCE4E0] pt-4">
+          <div className="flex flex-col-reverse gap-2.5 border-t border-[#DCE4E0] pt-4 sm:flex-row sm:items-center sm:justify-end">
             <button
               type="button"
               disabled={isSubmitting}
               onClick={onClose}
-              className="rounded-lg border border-[#C5D2CC] bg-white px-4 py-2 text-sm font-medium text-[#111C18] hover:bg-[#EAEFEE] disabled:opacity-50"
+              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[#C5D2CC] bg-white px-4 py-2 text-sm font-medium text-[#111C18] hover:bg-[#EAEFEE] disabled:opacity-50 sm:min-h-0 sm:w-auto"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting || isInspecting || Boolean(inspectError)}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#146B4F] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0F5740] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#146B4F] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0F5740] disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 sm:w-auto"
             >
               {isSubmitting ? (
                 <>

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Hanken_Grotesk, JetBrains_Mono, Literata } from 'next/font/google';
 import './globals.css';
 
@@ -26,6 +26,12 @@ export const metadata: Metadata = {
     'Upload book PDFs, index them with structure-aware chunking and hybrid pgvector retrieval, and ask grounded questions with exact page citations.',
 };
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -36,7 +42,7 @@ export default function RootLayout({
       lang="en"
       className={`${hankenGrotesk.variable} ${literata.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="antialiased overflow-hidden">{children}</body>
+      <body className="h-dvh antialiased overflow-hidden">{children}</body>
     </html>
   );
 }

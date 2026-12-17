@@ -61,8 +61,8 @@ export function SourceInspector({
   };
 
   return (
-    <aside className="flex h-full w-[380px] shrink-0 flex-col border-l border-[#D4DFDA] bg-[#EAEFEE]">
-      <div className="flex items-center justify-between border-b border-[#D4DFDA] px-5 py-4">
+    <aside className="flex h-full w-full max-w-[400px] shrink-0 flex-col border-l border-[#D4DFDA] bg-[#EAEFEE] xl:w-[380px]">
+      <div className="flex items-center justify-between border-b border-[#D4DFDA] px-4 py-3.5 sm:px-5 sm:py-4">
         <div>
           <h2 className="text-sm font-bold text-[#111C18]">Grounded Sources</h2>
           <p className="font-tabular mt-0.5 text-xs text-[#435951]">
@@ -77,7 +77,7 @@ export function SourceInspector({
             <button
               type="button"
               onClick={() => onPinSource(null)}
-              className="rounded-md bg-white px-2 py-1 text-xs font-medium text-[#146B4F] hover:bg-[#E0F0E9]"
+              className="rounded-md bg-white px-2.5 py-1.5 text-xs font-medium text-[#146B4F] hover:bg-[#E0F0E9]"
             >
               Show all
             </button>
@@ -87,7 +87,7 @@ export function SourceInspector({
               type="button"
               onClick={onCloseMobile}
               aria-label="Close source inspector"
-              className="rounded-md p-1 text-[#435951] hover:bg-white lg:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md text-[#435951] hover:bg-white xl:hidden"
             >
               <X className="h-4 w-4" />
             </button>
@@ -95,7 +95,7 @@ export function SourceInspector({
         </div>
       </div>
 
-      <div className="flex-1 space-y-3 overflow-y-auto p-4">
+      <div className="flex-1 space-y-3 overflow-y-auto p-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-4">
         {sources.length === 0 ? (
           <div className="rounded-xl border border-[#D4DFDA] bg-white/70 p-5 text-sm leading-relaxed text-[#435951]">
             <div className="mb-2 flex items-center gap-2 font-semibold text-[#111C18]">
@@ -194,7 +194,7 @@ export function SourceInspector({
                 ))}
 
                 {/* Main cited book passage (renders Markdown headings and lists cleanly) */}
-                <div className="font-book mt-2.5 space-y-2 text-[14px] leading-[1.65] text-[#1A2622]">
+                <div className="font-book mt-2.5 space-y-2 break-words text-[14px] leading-[1.65] text-[#1A2622]">
                   {src.content
                     .split(/\n{2,}/)
                     .filter((b) => b.trim())
@@ -246,7 +246,7 @@ export function SourceInspector({
                 ))}
 
                 {/* Footer metrics + Expand Context signature action */}
-                <div className="mt-3 flex items-center justify-between border-t border-[#EBF0ED] pt-2.5 text-xs">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#EBF0ED] pt-2.5 text-xs">
                   <span className="font-tabular text-[11px] text-[#5C726A]">
                     Vec {src.similarityScore.toFixed(2)} · FTS {src.ftsScore.toFixed(2)}
                   </span>
