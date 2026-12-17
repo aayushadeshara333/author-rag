@@ -179,7 +179,6 @@ export async function queryBookStream(
   params: {
     question: string;
     bookId: string | null;
-    history?: Array<{ role: 'user' | 'assistant'; content: string }>;
     settings: RetrievalSettings;
   },
   handlers: {
@@ -196,7 +195,6 @@ export async function queryBookStream(
     body: JSON.stringify({
       question: params.question,
       bookId: params.bookId,
-      history: params.history,
       topK: params.settings.topK,
       useExpansion: params.settings.useExpansion,
       useRerank: params.settings.useRerank,

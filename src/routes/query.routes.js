@@ -56,7 +56,6 @@ router.post('/', validate(querySchema), async (req, res, next) => {
     const {
       question,
       bookId,
-      history,
       topK,
       threshold,
       useExpansion,
@@ -66,10 +65,11 @@ router.post('/', validate(querySchema), async (req, res, next) => {
 
     logger.info({ question: question.slice(0, 100), bookId: bookId || 'all' }, 'Query request received');
 
+    // Treat every question as a fresh standalone query with no prior chat context
     const { chunks, meta: retrievalMeta } = await retrieveChunks({
       question,
       bookId: bookId || null,
-      history: history || [],
+      history: [],
       topK,
       threshold: threshold ?? null,
       useExpansion,
@@ -81,7 +81,7 @@ router.post('/', validate(querySchema), async (req, res, next) => {
     const { answer, model, tokensUsed } = await generateAnswer({
       question,
       chunks,
-      history: history || [],
+      history: [],
       signal: abortController.signal,
     });
 
@@ -118,7 +118,6 @@ router.post('/stream', validate(querySchema), async (req, res, next) => {
     const {
       question,
       bookId,
-      history,
       topK,
       threshold,
       useExpansion,
@@ -137,10 +136,11 @@ router.post('/stream', validate(querySchema), async (req, res, next) => {
       res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
     };
 
+    // Treat every question as a fresh standalone query with no prior chat context
     const { chunks, meta: retrievalMeta } = await retrieveChunks({
       question,
       bookId: bookId || null,
-      history: history || [],
+      history: [],
       topK,
       threshold: threshold ?? null,
       useExpansion,
@@ -157,7 +157,7 @@ router.post('/stream', validate(querySchema), async (req, res, next) => {
     const { model, tokensUsed } = await generateAnswerStream({
       question,
       chunks,
-      history: history || [],
+      history: [],
       signal: abortController.signal,
       onToken: (token) => sendEvent('token', { token }),
     });

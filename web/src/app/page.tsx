@@ -231,17 +231,11 @@ export default function HomePage() {
     const controller = new AbortController();
     abortRef.current = controller;
 
-    const recentHistory = (messagesByScope[targetScopeKey] ?? [])
-      .filter((m) => !m.isStreaming && !m.error && m.content.trim())
-      .slice(-6)
-      .map((m) => ({ role: m.role, content: m.content }));
-
     try {
       await queryBookStream(
         {
           question: q,
           bookId: targetBookId,
-          history: recentHistory,
           settings,
         },
         {
